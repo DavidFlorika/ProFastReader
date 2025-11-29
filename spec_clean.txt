@@ -1,0 +1,494 @@
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+Essay/Paper Reader - Technical Speciﬁcations
+
+1. Project Overview
+
+Purpose: A web-based tool that summarizes essays and academic papers while maintaining direct links to
+source text, addressing the disconnect between AI-generated summaries and original content.
+
+Core Problem Solved:
+
+Eliminates confusion from unlinked LLM summaries
+
+Reduces inaccuracy risk through source veriﬁcation
+
+Provides traceable, veriﬁable summarization
+
+2. Functional Requirements
+
+2.1 Input Methods
+
+URL Input: Accept direct links to online essays/papers
+
+Support common formats: HTML, PDF URLs
+
+Validate URL accessibility before processing
+
+File Upload: Accept local ﬁle uploads
+
+Supported formats: PDF, DOCX, TXT
+
+Maximum ﬁle size: 10MB (recommended)
+
+2.2 Core Processing Features
+
+Hierarchical Summary Generation: Create multi-layered summaries with the following structure:
+
+Level 1: Thesis/Theme (single overarching argument)
+
+Level 2: Chapters/Big Ideas (3-5 major sections)
+
+Level 3: Claims (key arguments within each big idea)
+
+Level 4: Supporting Points (detailed evidence and examples)
+
+Source Linking: Map each summary point at every level to speciﬁc location(s) in original text
+
+Highlighting: Visually emphasize relevant text sections when user clicks summary points
+
+Collapsible Navigation: Allow users to expand/collapse summary levels for easier navigation
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 1 of 8
+
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+3. User Interface Speciﬁcations
+
+3.1 Main Page (Input Interface)
+
+Layout Components:
+
+URL input ﬁeld (full-width text box)
+
+File upload button (drag-and-drop enabled)
+
+Submit/Process button
+
+Loading indicator during processing
+
+Design Elements:
+
+Color scheme: Light blue (
+
+#E3F2FD ) and white (
+
+#FFFFFF )
+
+Geometric shapes: Rectangular containers with solid ﬁlls
+
+Minimal borders using clean lines
+
+Centered layout with ample whitespace
+
+3.2 Task Page (Reader Interface)
+
+Layout Structure:
+
+┌─────────────────────────────────────────────┐
+
+│  [← Back]              Essay Title          │
+
+├──────────────────┬──────────────────────────┤
+
+│                  │                          │
+
+│   SUMMARY PANE   │   ORIGINAL TEXT PANE     │
+
+│   (Left Column)  │   (Right Column)         │
+
+│                  │                          │
+
+│   • Point 1 [→]  │   Full essay text with   │
+
+│   • Point 2 [→]  │   paragraph markers      │
+
+│   • Point 3 [→]  │   and highlighting       │
+
+│                  │                          │
+
+└──────────────────┴──────────────────────────┘
+
+Left Column (Summary Pane):
+
+Fixed width: 40% of viewport
+
+Scrollable independently
+
+Hierarchical summary structure with collapsible layers:
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 2 of 8
+
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+Level 1: Thesis/Theme (top-level overview)
+
+Level 2: Chapters/Big Ideas (major sections)
+
+Level 3: Claims (key arguments within each big idea)
+
+Level 4: Supporting Points (detailed evidence for each claim)
+
+Visual hierarchy:
+
+Indentation increases with each level
+
+Expand/collapse icons for each level (▼/▶)
+
+Font size decreases slightly at deeper levels
+
+Each summary point has adjacent "Go to Original" button (→ icon)
+
+Right Column (Original Text Pane):
+
+Fixed width: 60% of viewport
+
+Scrollable independently
+
+Contains:
+
+Full original text
+
+Paragraph numbering/markers
+
+Highlighting capability (yellow: 
+
+#FFEB3B )
+
+Interaction Behavior:
+
+Click "Go to Original" button (→) next to summary point
+
+Right pane auto-scrolls to relevant text section
+
+Relevant text highlights in yellow
+
+Previous highlights clear when new point selected
+
+Smooth scroll animation (300ms transition)
+
+Design Speciﬁcations:
+
+Primary color: Light blue (
+
+#E3F2FD ) for backgrounds
+
+Secondary color: White (
+
+#FFFFFF ) for content areas
+
+Accent color: Yellow (
+
+#FFEB3B ) for highlights
+
+Typography: Sans-serif, 16px base, 1.6 line height
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 3 of 8
+
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+Buttons: Rectangular with rounded corners (4px radius)
+
+Divider line between columns: 1px solid 
+
+#BDBDBD
+
+4. Technical Architecture
+
+4.1 Frontend
+
+Technology Stack (Recommended):
+
+React.js or Vue.js for component-based UI
+
+CSS Grid/Flexbox for two-column layout
+
+State management for tracking active highlights and collapsed/expanded summary levels
+
+Key Components:
+
+InputPage : URL/ﬁle input interface
+
+ReaderPage : Split-pane reader interface
+
+SummaryPanel : Left column hierarchical summary display with expand/collapse
+
+TextPanel : Right column original text display
+
+HighlightManager : Controls text highlighting and scrolling
+
+4.2 Backend
+
+API Endpoints:
+
+POST /api/process-url : Accept URL, return processed content
+
+POST /api/process-file : Accept ﬁle upload, return processed content
+
+GET /api/document/:id : Retrieve processed document
+
+Processing Pipeline:
+
+1.  Content extraction (URL fetch or ﬁle parsing)
+
+2.  Text preprocessing and paragraph segmentation
+
+3.  Hierarchical summarization via OpenAI API:
+
+Level 1: Extract thesis/theme
+
+Level 2: Identify chapters/big ideas
+
+Level 3: Extract claims within each big idea
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 4 of 8
+
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+Level 3: Extract claims within each big idea
+
+Level 4: Identify supporting points for each claim
+
+4.  Mapping generation (summary points at all levels → text positions)
+
+5.  Response formatting with hierarchical linked data structure
+
+4.3 Data Structure
+
+json
+
+{
+
+  "documentId": "unique-id",
+
+  "title": "Essay Title",
+
+  "originalText": "Full text content...",
+
+  "paragraphs": [
+
+    {
+
+      "id": 1,
+
+      "text": "Paragraph content...",
+
+      "startPosition": 0,
+
+      "endPosition": 150
+
+    }
+
+  ],
+
+  "summaries": {
+
+    "hierarchical": [
+
+      {
+
+        "level": 1,
+
+        "type": "thesis",
+
+        "content": "Main thesis statement",
+
+        "linkedParagraphs": [1, 2, 3, 4, 5],
+
+        "startPosition": 0,
+
+        "endPosition": 1500,
+
+        "children": [
+
+          {
+
+            "level": 2,
+
+            "type": "bigIdea",
+
+            "content": "Chapter/Big Idea title",
+
+            "linkedParagraphs": [1, 2],
+
+            "startPosition": 0,
+
+            "endPosition": 450,
+
+            "children": [
+
+              {
+
+                "level": 3,
+
+                "type": "claim",
+
+                "content": "Specific claim",
+
+                "linkedParagraphs": [1],
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 5 of 8
+
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+                "startPosition": 0,
+
+                "endPosition": 150,
+
+                "children": [
+
+                  {
+
+                    "level": 4,
+
+                    "type": "point",
+
+                    "content": "Supporting point",
+
+                    "linkedParagraphs": [1],
+
+                    "startPosition": 50,
+
+                    "endPosition": 100
+
+                  }
+
+                ]
+
+              }
+
+            ]
+
+          }
+
+        ]
+
+      }
+
+    ]
+
+  }
+
+}
+
+5. Non-Functional Requirements
+
+5.1 Performance
+
+Page load time: < 2 seconds
+
+Summary generation: < 30 seconds for 5000-word essay
+
+Scroll/highlight response: < 100ms
+
+5.2 Usability
+
+Mobile-responsive design (stack columns vertically on small screens)
+
+Keyboard navigation support
+
+Clear loading states and error messages
+
+5.3 Reliability
+
+Error handling for invalid URLs/ﬁles
+
+Graceful degradation if summarization fails
+
+Session persistence (save processed documents temporarily)
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 6 of 8
+
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+5.4 Security
+
+Input validation and sanitization
+
+Rate limiting on API endpoints
+
+No permanent storage of user content (privacy-ﬁrst)
+
+6. Future Enhancements (Out of Scope for V1)
+
+Export summaries to PDF/DOCX
+
+Multi-language support
+
+Custom summarization length settings
+
+Annotation/note-taking features
+
+Share processed documents via link
+
+7. Dependencies & Integrations
+
+Required Services:
+
+OpenAI API (GPT-4 or GPT-4 Turbo for hierarchical summarization)
+
+PDF parsing library (pdf.js, PyPDF2)
+
+Document parsing library (mammoth for DOCX)
+
+Development Tools:
+
+Version control: Git
+
+Package manager: npm/yarn
+
+Testing framework: Jest/Vitest
+
+Deployment: Vercel, Netlify, or AWS (web app only)
+
+8. Success Metrics
+
+Time saved per document (target: 50% reduction vs manual reading)
+
+User retention rate for linking feature
+
+Accuracy of summary-to-text mappings (target: 95%+)
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 7 of 8
+
+Essay/Paper Reader - Technical Specifications
+
+2025-11-24, 9:49 PM
+
+Accuracy of summary-to-text mappings (target: 95%+)
+
+User satisfaction score (target: 4.5/5)
+
+https://claude.ai/chat/08bbed5c-2244-4498-a203-6903334621e6
+
+Page 8 of 8
+
+
